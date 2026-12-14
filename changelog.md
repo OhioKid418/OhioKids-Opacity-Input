@@ -1,3 +1,5 @@
+# v1.1.0
+- Made so it looks seamless, like the fade time box inside the alpha trigger.
 # v1.0.1
 - Fixed the ui of the mod being offset by 110 units and not on top by the "Opacity:".
 # v1.0.0
