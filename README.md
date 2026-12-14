@@ -1,8 +1,8 @@
-# 🎨 Color Opacity Input
+# 🎨 Opacify
 
 A **Geometry Dash mod** for [Geode](https://geode-sdk.org/) that lets you enter exact opacity values instead of fighting with the slider.
 
-Want `0.50` opacity? Just type it. No more trying to land on the perfect pixel 😭
+Want `0.50` opacity? Just type it. No more trying to land on the perfect pixel.
 
 ## ✨ Features
 
@@ -15,7 +15,7 @@ Want `0.50` opacity? Just type it. No more trying to land on the perfect pixel �
 
 ## ⚙️ Settings
 
-Customize the mod through the Geode mod settings menu.
+Customize Opacify through the Geode mod settings menu.
 
 | Setting | Description |
 |---|---|
@@ -23,7 +23,7 @@ Customize the mod through the Geode mod settings menu.
 | ↔️ **Input X Offset** | Move the input horizontally. |
 | ↕️ **Input Y Offset** | Move the input vertically. |
 
-### 📝 Input examples
+### 📝 Input Examples
 
 | Mode | Example | Meaning |
 |---|---:|---|
@@ -35,23 +35,25 @@ Customize the mod through the Geode mod settings menu.
 ## 📥 Installation
 
 1. Open the repository's **Releases** tab.
-2. Select the latest successful build.
-3. Download the **Mod** artifact.
-6. Move the file into the mods folder, or install it from geodes install from file option.
+2. Select the latest release.
+3. Download the `.geode` package.
+4. Move the file into your Geode mods folder.
+5. Launch Geometry Dash and enable Opacify in the Geode mod menu.
 
-> ⚠️ The downloaded Actions artifact is a ZIP containing the actual `.geode` package. Don't rename the outer ZIP. **IGNORE**
+> ⚠️ Make sure you're importing the actual `.geode` file, not the extracted Actions artifact folder.
 
 ## 🛠️ Building
 
-Want to build the mod yourself?
+Want to build Opacify yourself?
 
 ### Requirements
+
 - [Geode SDK](https://docs.geode-sdk.org/)
 - [Geode CLI](https://docs.geode-sdk.org/getting-started/)
 - CMake
 - A compatible C++ compiler
 
-### Build command
+### Build Command
 
 ```bash
 geode build
