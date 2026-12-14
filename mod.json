@@ -3,7 +3,7 @@
   "gd": { "android": "2.2091" },
   "id": "ohiokid.opacity-input",
   "name": "Opacity Input",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "developer": "OhioKid13",
   "description": "Enter exact opacity values in the Geometry Dash color picker.",
   "tags": ["editor", "utility", "interface"],
