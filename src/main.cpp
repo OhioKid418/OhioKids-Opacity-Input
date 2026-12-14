@@ -7,80 +7,80 @@
 using namespace geode::prelude;
 
 class $modify(OpacityInputPopup, ColorSelectPopup) {
-    struct Fields : TextInputDelegate {
-        CCTextInputNode* input = nullptr;
-        OpacityInputPopup* popup = nullptr;
-
-        void textChanged(CCTextInputNode* node) override {
-            if (!popup) return;
-
-            std::string raw = node->getString();
-
-            // Allow incomplete values while typing
-            if (raw.empty() || raw == "." ||
-                raw == "0." || raw == "1.") {
-                return;
-            }
-
-            char* end = nullptr;
-            float value = std::strtof(raw.c_str(), &end);
-
-            // Validate the complete input
-            if (end == raw.c_str() || *end != '\0') return;
-            if (!std::isfinite(value)) return;
-            if (value < 0.0f || value > 1.0f) return;
-
-            popup->m_opacity = value;
-            popup->updateOpacity();
-            popup->updateOpacityLabel();
-
-            if (popup->m_opacitySlider) {
-                popup->m_opacitySlider->setValue(value);
-            }
-        }
+    struct Fields {
+        CCTextInputNode* opacityInput = nullptr;
     };
 
-    bool init(EffectGameObject* object, CCArray* objects, ColorAction* action) {
-        if (!ColorSelectPopup::init(object, objects, action)) {
+    bool init(
+        EffectGameObject* object,
+        CCArray* objects,
+        ColorAction* action
+    ) {
+        if (!ColorSelectPopup::init(object, objects, action))
             return false;
-        }
 
-        if (!m_opacitySlider) return true;
+        if (!m_opacitySlider || !m_opacityLabel)
+            return true;
 
         auto input = CCTextInputNode::create(
-            54.0f,
-            24.0f,
+            55.f,
+            24.f,
             "0.50",
             "bigFont.fnt",
             20,
             "goldFont.fnt"
         );
 
-        if (!input) return true;
+        if (!input)
+            return true;
 
-        input->m_numberInput = true;
-        input->m_maxLabelLength = 4;
         input->setAllowedChars("0123456789.");
         input->setString(fmt::format("{:.2f}", m_opacity));
+        input->setDelegate(this);
 
-        m_fields->popup = this;
-        m_fields->input = input;
-
-        input->setDelegate(m_fields.self());
-
-        auto pos = m_opacitySlider->getPosition();
-        input->setPosition(pos + CCPoint(92.0f, 0.0f));
+        auto pos = m_opacityLabel->getPosition();
+        input->setPosition(pos + CCPoint(100.f, 0.f));
 
         m_mainLayer->addChild(input, 30);
+        m_fields->opacityInput = input;
 
         return true;
+    }
+
+    void textChanged(CCTextInputNode* node) {
+        if (node != m_fields->opacityInput) {
+            ColorSelectPopup::textChanged(node);
+            return;
+        }
+
+        auto raw = node->getString();
+
+        if (raw.empty() || raw == "." ||
+            raw == "0." || raw == "1.")
+            return;
+
+        char* end = nullptr;
+        float value = std::strtof(raw.c_str(), &end);
+
+        if (end == raw.c_str() || *end != '\0')
+            return;
+
+        if (!std::isfinite(value) ||
+            value < 0.f || value > 1.f)
+            return;
+
+        m_opacity = value;
+        m_opacitySlider->setValue(value);
+
+        updateOpacity();
+        updateOpacityLabel();
     }
 
     void sliderChanged(CCObject* sender) {
         ColorSelectPopup::sliderChanged(sender);
 
-        if (m_fields->input) {
-            m_fields->input->setString(
+        if (m_fields->opacityInput) {
+            m_fields->opacityInput->setString(
                 fmt::format("{:.2f}", m_opacity)
             );
         }
