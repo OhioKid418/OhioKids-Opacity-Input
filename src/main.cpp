@@ -43,7 +43,7 @@ class $modify(OpacityColorSelectPopup, ColorSelectPopup) {
 
 		auto offX = static_cast<float>(mod->getSettingValue<int64_t>("offset-x"));
 		auto offY = static_cast<float>(mod->getSettingValue<int64_t>("offset-y"));
-		input->setPosition(m_opacitySlider->getPosition() + ccp(110.f + offX, offY));
+		input->setPosition(m_opacitySlider->getPosition() + ccp(40.f + offX, 20.f + offY));
 
 		float current = m_opacitySlider->getValue();
 		input->setString(formatOpacity(current, f->percent), false);
