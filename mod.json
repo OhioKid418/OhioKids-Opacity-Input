@@ -1,0 +1,39 @@
+{
+	"geode": "4.6.0",
+	"gd": {
+		"win": "2.2081",
+		"android": "2.2081",
+		"mac": "2.2081",
+		"ios": "2.2081"
+	},
+	"version": "v1.0.0",
+	"id": "yourname.color-opacity-input",
+	"name": "Color Opacity Input",
+	"developer": "yourname",
+	"description": "Adds a text box next to the opacity slider in the color picker so you can type exact opacity values.",
+	"tags": ["editor", "interface", "utility"],
+	"settings": {
+		"use-percent": {
+			"type": "bool",
+			"name": "Use Percent",
+			"description": "Show and type opacity as <cy>0-100</c> instead of <cy>0.00-1.00</c>.",
+			"default": false
+		},
+		"offset-x": {
+			"type": "int",
+			"name": "Input X Offset",
+			"description": "Moves the text box horizontally relative to the opacity slider. Tweak if it overlaps something.",
+			"default": 0,
+			"min": -200,
+			"max": 200
+		},
+		"offset-y": {
+			"type": "int",
+			"name": "Input Y Offset",
+			"description": "Moves the text box vertically relative to the opacity slider.",
+			"default": 0,
+			"min": -200,
+			"max": 200
+		}
+	}
+}

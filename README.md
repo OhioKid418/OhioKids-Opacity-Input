@@ -1,59 +1,15 @@
-# Opacity Input
+# Color Opacity Input (Geode mod)
 
-A Geometry Dash Geode mod that makes adjusting color opacity more precise by allowing users to enter exact numeric values.
+## Build
+1. Install the Geode SDK and CLI: https://docs.geode-sdk.org/getting-started/
+2. Set `GEODE_SDK` to your SDK path.
+3. In this folder run:
+   ```
+   geode build
+   ```
+   The `.geode` file appears in `build/`. Drop it into your GD `geode/mods` folder.
 
-## ✨ Features
+Or push to GitHub: the included workflow builds for all platforms.
 
-- **Precise opacity control** — enter an exact opacity value instead of relying only on the slider.
-- **Faster adjustments** — no more dragging the slider back and forth to reach a specific value.
-- **Simple interface** — designed to fit into Geometry Dash's existing color selection menu.
-
-## 📱 Compatibility
-
-| Component | Version |
-|---|---|
-| Geometry Dash | 2.2091 |
-| Platform | Android 64-bit |
-| Geode SDK | 6.x |
-
-Compatibility may vary depending on your installed Geode version.
-
-## 📦 Installation
-
-1. Download the latest `.geode` file from the [GitHub Actions artifacts](../../actions).
-2. Extract the downloaded ZIP archive.
-3. Open Geometry Dash.
-4. Open the Geode menu.
-5. Select the mod installation option.
-6. Choose `ohiokid.opacity-input.geode`.
-
-## 🛠️ Building
-
-This project uses:
-
-- C++
-- CMake
-- Geode SDK
-- GitHub Actions
-
-The Android64 build is handled automatically through GitHub Actions.
-
-## 🐛 Issues
-
-Found a bug or compatibility issue?
-
-Please report it in the [Issues](../../issues) tab with:
-- Your Geometry Dash version
-- Your Geode version
-- Your device and platform
-- A description of the problem
-
-## 👤 Credits
-
-**Developer:** OhioKid13
-
-Made for the Geometry Dash community.
-
----
-
-*Opacity Input — precision matters.*
+## Before publishing
+Change `yourname` in `mod.json` (the `id` and `developer`).
