@@ -34,14 +34,12 @@ Customize the mod through the Geode mod settings menu.
 
 ## 📥 Installation
 
-1. Open the repository's **Actions** tab.
+1. Open the repository's **Releases** tab.
 2. Select the latest successful build.
-3. Download the **Build Output** artifact.
-4. Extract the downloaded ZIP file.
-5. Locate the `.geode` package inside.
-6. Install it through Geode.
+3. Download the **Mod** artifact.
+6. Move the file into the mods folder, or install it from geodes install from file option.
 
-> ⚠️ The downloaded Actions artifact is a ZIP containing the actual `.geode` package. Don't rename the outer ZIP.
+> ⚠️ The downloaded Actions artifact is a ZIP containing the actual `.geode` package. Don't rename the outer ZIP. **IGNORE**
 
 ## 🛠️ Building
 
