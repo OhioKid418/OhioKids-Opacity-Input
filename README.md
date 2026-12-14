@@ -1,4 +1,4 @@
-Opacity Input
+# Opacity Input
 
 
 A Geometry Dash Geode mod that makes adjusting color opacity more precise by allowing users to enter exact numeric values.
