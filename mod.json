@@ -3,9 +3,9 @@
 	"gd": {
 		"android": "2.2091"
 	},
-	"version": "v1.0.1",
-	"id": "ohiokid13.color-opacity-input",
-	"name": "Color Opacity Input",
+	"version": "v1.1.0",
+	"id": "ohiokid13.opacify",
+	"name": "Opacify",
 	"developer": "OhioKid13",
 	"description": "Adds a text box next to the opacity slider in the color picker so you can type exact opacity values.",
 	"tags": ["editor", "interface", "utility"],
