@@ -1,25 +1,137 @@
-# Opacity Input — Android arm64 source project
+Opacity Input
 
-This project targets Geometry Dash **2.2091 Android** and is intended for a 64-bit Geode build.
 
-## What it changes
-Adds a numeric field beside the color picker's opacity slider. Enter values such as `0.50` instead of dragging the slider. Typing a valid value from `0.00` through `1.00` updates the popup's opacity, label, preview state, and slider. Dragging the slider updates the text field.
+A Geometry Dash Geode mod that makes adjusting color opacity more precise by allowing users to enter exact numeric values.
 
-## Important build status
-This is an **implementation source project**, not a compiled `.geode` package. It has not been compiled against your exact installed Geode SDK, so it must be built and tested before installation. Geode's Android build requires its SDK binaries and Android NDK; the official instructions use `geode build -p android64`.
 
-## Build on a computer
-1. Install the Geode SDK/CLI and Android NDK.
-2. In this project folder, install Android 64-bit SDK binaries:
-   `geode sdk install-binaries -p android64`
-3. Build:
-   `geode build -p android64`
-4. Copy the resulting `.geode` from `build-android64` to:
-   `/storage/emulated/0/Android/media/com.geode.launcher/game/geode/mods/`
-5. Launch Geometry Dash through Geode.
+✨ Features
 
-## References
-- Geode Android build guide: https://github.com/geode-sdk/docs/blob/main/getting-started/create-mod.md
-- Geode modify/delegate tutorial: https://github.com/geode-sdk/docs/blob/main/tutorials/modify.md
-- GD 2.2091 ColorSelectPopup behavior: https://gd.tcbot.pro/2.2091/win/GeometryDash.exe/broma/fn/ColorSelectPopup%3A%3Ainit
-- Opacity update method: https://gd.tcbot.pro/2.2091/win/GeometryDash.exe/broma/fn/ColorSelectPopup%3A%3AupdateOpacity
+
+
+
+Precise opacity control — enter an exact opacity value instead of relying only on the slider.
+
+
+Faster adjustments — no more dragging the slider back and forth to reach a specific value.
+
+
+Simple interface — designed to fit into Geometry Dash's existing color selection menu.
+
+
+
+
+📱 Compatibility
+
+
+
+
+Component
+Version
+
+
+
+
+Geometry Dash
+2.2091
+
+
+Platform
+Android 64-bit
+
+
+Geode SDK
+6.x
+
+
+
+
+Compatibility may vary depending on your installed Geode version.
+
+
+📦 Installation
+
+
+
+
+Download the latest .geode file from the GitHub Actions artifacts.
+
+
+Extract the downloaded ZIP archive.
+
+
+Open Geometry Dash.
+
+
+Open the Geode menu.
+
+
+Select the mod installation option.
+
+
+Choose ohiokid.opacity-input.geode.
+
+
+
+
+🛠️ Building
+
+
+This project uses:
+
+
+
+
+C++
+
+
+CMake
+
+
+Geode SDK
+
+
+GitHub Actions
+
+
+
+
+The Android64 build is handled automatically through GitHub Actions.
+
+
+🐛 Issues
+
+
+Found a bug or compatibility issue?
+
+
+Please report it in the Issues tab with:
+
+
+
+
+Your Geometry Dash version
+
+
+Your Geode version
+
+
+Your device and platform
+
+
+A description of the problem
+
+
+
+
+👤 Credits
+
+
+Developer: OhioKid13
+
+
+Made for the Geometry Dash community.
+
+
+
+Opacity Input — precision matters.
+
