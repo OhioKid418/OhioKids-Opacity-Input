@@ -49,7 +49,6 @@ class $modify(OpacityInputPopup, ColorSelectPopup) {
         input->setDelegate(m_fields.self());
         input->m_numberInput = true;
         input->m_maxLabelLength = 4;
-        input->m_valueType = Float;
 
         std::string allowed = "0123456789.";
         input->setAllowedChars(allowed);
