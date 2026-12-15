@@ -22,12 +22,8 @@ static std::string formatOpacity(float value, bool percent) {
 class $modify(OpacityColorSelectPopup, ColorSelectPopup) {
     struct Fields {
         TextInput* input = nullptr;
-
         float lastValue = -1.f;
-        float labelLeft = 0.f;
-
         bool percent = false;
-        bool labelPositionSaved = false;
     };
 
     bool init(
@@ -59,16 +55,6 @@ class $modify(OpacityColorSelectPopup, ColorSelectPopup) {
         fields->percent =
             mod->getSettingValue<bool>("use-percent");
 
-        // Save the original left edge of the label.
-        auto labelSize = m_opacityLabel->getContentSize();
-        auto labelPos = m_opacityLabel->getPosition();
-
-        fields->labelLeft =
-            labelPos.x -
-            labelSize.width * m_opacityLabel->getAnchorPoint().x;
-
-        fields->labelPositionSaved = true;
-
         auto input = TextInput::create(
             55.f,
             fields->percent ? "0-100" : "0-1",
@@ -90,11 +76,7 @@ class $modify(OpacityColorSelectPopup, ColorSelectPopup) {
         );
 
         input->setScale(0.7f);
-
-        // Explicitly center the input so its position
-        // matches the layout calculation below.
         input->setAnchorPoint(ccp(0.5f, 0.5f));
-
         input->setID("opacity-input"_spr);
 
         float current = m_opacitySlider->getValue();
@@ -126,31 +108,32 @@ class $modify(OpacityColorSelectPopup, ColorSelectPopup) {
     void updateOpacityInputLayout() {
         auto fields = m_fields.self();
 
-        if (
-            !fields->input ||
-            !m_opacityLabel ||
-            !fields->labelPositionSaved
-        ) {
+        if (!fields->input || !m_opacityLabel) {
             return;
         }
 
-        // Keep only the label text.
+        auto parent = fields->input->getParent();
+
+        if (!parent) {
+            return;
+        }
+
         m_opacityLabel->setString("Opacity:");
 
+        // Get the label's actual right-middle point
+        // in world coordinates.
         auto labelSize = m_opacityLabel->getContentSize();
-        auto labelPos = m_opacityLabel->getPosition();
+        auto anchor = m_opacityLabel->getAnchorPoint();
 
-        float anchorX =
-            m_opacityLabel->getAnchorPoint().x;
-
-        // Preserve the original left edge.
-        float labelCenterX =
-            fields->labelLeft +
-            labelSize.width * anchorX;
-
-        m_opacityLabel->setPosition(
-            ccp(labelCenterX, labelPos.y)
+        CCPoint labelRight = m_opacityLabel->convertToWorldSpace(
+            ccp(
+                labelSize.width * (1.f - anchor.x),
+                labelSize.height * (0.5f - anchor.y)
+            )
         );
+
+        // Convert that point into the input's parent space.
+        CCPoint localRight = parent->convertToNodeSpace(labelRight);
 
         auto mod = Mod::get();
 
@@ -168,15 +151,13 @@ class $modify(OpacityColorSelectPopup, ColorSelectPopup) {
 
         constexpr float gap = 6.f;
 
-        // Place the centered input immediately after the label.
         float inputX =
-            fields->labelLeft +
-            labelSize.width +
+            localRight.x +
             gap +
             inputWidth / 2.f +
             offX;
 
-        float inputY = labelPos.y + offY;
+        float inputY = localRight.y + offY;
 
         fields->input->setPosition(
             ccp(inputX, inputY)
@@ -202,20 +183,14 @@ class $modify(OpacityColorSelectPopup, ColorSelectPopup) {
 
         value = std::clamp(value, 0.f, 1.f);
 
-        // Store the exact typed value in the popup.
         m_opacity = value;
 
-        // Apply the exact opacity to the selected color.
         updateOpacity();
         updateOpacityLabel();
 
-        // Update the slider visually without activating
-        // its thumb, which can cause unwanted snapping.
         m_opacitySlider->setValue(value);
         m_opacitySlider->updateBar();
 
-        // Remember the slider's actual visual value so
-        // the sync loop doesn't overwrite the typed value.
         m_fields->lastValue =
             m_opacitySlider->getValue();
 
