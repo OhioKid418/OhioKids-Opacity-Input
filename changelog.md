@@ -1,3 +1,6 @@
+# v1.2.2
+- Fixed some ahh snapping, u put for example 0.38, and it snaps to 0.30, percentage works though.
+- Fixed anchoring so its less offset and fixed now.
 # v1.2.1
 - Added support for Mac OS, ill try to get the iOS build as fast as possible
 # v1.2.0
