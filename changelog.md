@@ -1,8 +1,12 @@
+# v1.2.5
+- Reverted the opacity textbox positioning to the v1.2.2 layout.
+- Removed the X and Y offset settings.
+- Simplified the settings menu to only include Use Percent.
+- Kept decimal opacity precision and percentage mode.
+
 # v1.2.4
-- Changed X and Y offset settings to text-based inputs.
-- Added numeric character filtering for offset values.
-- Added input validation and clamping for offsets (-200 to 200).
-- Improved offset configuration for Android and Windows.
+- Attempted to fix textbox positioning.
+- Reworked the X and Y offset settings.
 
 # v1.2.3
 - Fixed the opacity textbox positioning and anchoring.
@@ -20,7 +24,7 @@
 - Added Windows, iOS, and macOS build support.
 
 # v1.1.0
-- Improved the textbox UI to match the style of the Alpha Trigger's Fade Time input.
+- Improved the textbox UI to match the Alpha Trigger's Fade Time input.
 
 # v1.0.1
 - Fixed the textbox being incorrectly offset by 110 units.
