@@ -4,8 +4,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <cstdlib>
-#include <string>
 
 using namespace geode::prelude;
 
@@ -20,31 +18,15 @@ static std::string formatOpacity(float value, bool percent) {
     return fmt::format("{:.2f}", value);
 }
 
-// Read string-based offsets and safely convert them to integers.
-static float getOffset(std::string const& setting) {
-    auto text = Mod::get()->getSettingValue<std::string>(setting);
-
-    if (text.empty()) {
-        return 0.f;
-    }
-
-    char* end = nullptr;
-    long value = std::strtol(text.c_str(), &end, 10);
-
-    if (end == text.c_str() || *end != '\0') {
-        return 0.f;
-    }
-
-    return static_cast<float>(
-        std::clamp(value, -200L, 200L)
-    );
-}
-
 class $modify(OpacityColorSelectPopup, ColorSelectPopup) {
     struct Fields {
         TextInput* input = nullptr;
+
         float lastValue = -1.f;
+        float labelLeft = 0.f;
+
         bool percent = false;
+        bool labelPositionSaved = false;
     };
 
     bool init(
@@ -72,9 +54,20 @@ class $modify(OpacityColorSelectPopup, ColorSelectPopup) {
         }
 
         auto fields = m_fields.self();
+        auto mod = Mod::get();
 
         fields->percent =
-            Mod::get()->getSettingValue<bool>("use-percent");
+            mod->getSettingValue<bool>("use-percent");
+
+        // Save the original left edge of the label.
+        auto labelSize = m_opacityLabel->getContentSize();
+        auto labelPos = m_opacityLabel->getPosition();
+
+        fields->labelLeft =
+            labelPos.x -
+            labelSize.width * m_opacityLabel->getAnchorPoint().x;
+
+        fields->labelPositionSaved = true;
 
         auto input = TextInput::create(
             55.f,
@@ -129,32 +122,30 @@ class $modify(OpacityColorSelectPopup, ColorSelectPopup) {
     void updateOpacityInputLayout() {
         auto fields = m_fields.self();
 
-        if (!fields->input || !m_opacityLabel) {
-            return;
-        }
-
-        auto parent = fields->input->getParent();
-
-        if (!parent) {
+        if (
+            !fields->input ||
+            !m_opacityLabel ||
+            !fields->labelPositionSaved
+        ) {
             return;
         }
 
         m_opacityLabel->setString("Opacity:");
 
         auto labelSize = m_opacityLabel->getContentSize();
-        auto anchor = m_opacityLabel->getAnchorPoint();
+        auto labelPos = m_opacityLabel->getPosition();
 
-        CCPoint labelRight = m_opacityLabel->convertToWorldSpace(
-            ccp(
-                labelSize.width * (1.f - anchor.x),
-                labelSize.height * (0.5f - anchor.y)
-            )
+        float anchorX =
+            m_opacityLabel->getAnchorPoint().x;
+
+        // Preserve the original left edge.
+        float labelCenterX =
+            fields->labelLeft +
+            labelSize.width * anchorX;
+
+        m_opacityLabel->setPosition(
+            ccp(labelCenterX, labelPos.y)
         );
-
-        CCPoint localRight = parent->convertToNodeSpace(labelRight);
-
-        float offX = getOffset("offset-x");
-        float offY = getOffset("offset-y");
 
         float inputWidth =
             fields->input->getContentSize().width *
@@ -163,12 +154,12 @@ class $modify(OpacityColorSelectPopup, ColorSelectPopup) {
         constexpr float gap = 6.f;
 
         float inputX =
-            localRight.x +
+            fields->labelLeft +
+            labelSize.width +
             gap +
-            inputWidth / 2.f +
-            offX;
+            inputWidth / 2.f;
 
-        float inputY = localRight.y + offY;
+        float inputY = labelPos.y;
 
         fields->input->setPosition(
             ccp(inputX, inputY)
