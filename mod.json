@@ -1,37 +1,52 @@
+
 {
-	"geode": "6.1.0",
-	"gd": {
-	"win": "2.2091",
-	"android": "2.2091"
-},
-	"version": "v1.2.2",
-	"id": "ohiokid13.opacify",
-	"name": "Opacify",
-	"developer": "OhioKid13",
-	"description": "Adds a text box next to the opacity slider in the color picker so you can type exact opacity values.",
-	"tags": ["editor", "interface", "utility"],
-	"settings": {
-		"use-percent": {
-			"type": "bool",
-			"name": "Use Percent",
-			"description": "Show and type opacity as <cy>0-100</c> instead of <cy>0.00-1.00</c>.",
-			"default": false
-		},
-		"offset-x": {
-			"type": "int",
-			"name": "Input X Offset",
-			"description": "Moves the text box horizontally relative to the opacity slider. Tweak if it overlaps something.",
-			"default": 0,
-			"min": -200,
-			"max": 200
-		},
-		"offset-y": {
-			"type": "int",
-			"name": "Input Y Offset",
-			"description": "Moves the text box vertically relative to the opacity slider.",
-			"default": 0,
-			"min": -200,
-			"max": 200
-		}
-	}
+    "geode": "6.1.0",
+    "gd": {
+        "win": "2.2091",
+        "android": "2.2091"
+    },
+    "version": "v1.2.3",
+    "id": "ohiokid13.opacify",
+    "name": "Opacify",
+    "developer": "OhioKid13",
+    "description": "Adds a text box next to the opacity slider in the color picker so you can type exact opacity values.",
+    "tags": [
+        "editor",
+        "interface",
+        "utility"
+    ],
+    "settings": {
+        "use-percent": {
+            "type": "bool",
+            "name": "Use Percent",
+            "description": "Show and type opacity as <cy>0-100</c> instead of <cy>0.00-1.00</c>.",
+            "default": false
+        },
+        "offset-x": {
+            "type": "int",
+            "name": "Input X Offset",
+            "description": "Moves the textbox horizontally.",
+            "default": 0,
+            "min": -200,
+            "max": 200,
+            "control": {
+                "input": true,
+                "slider": true,
+                "slider-step": 1
+            }
+        },
+        "offset-y": {
+            "type": "int",
+            "name": "Input Y Offset",
+            "description": "Moves the textbox vertically.",
+            "default": 0,
+            "min": -200,
+            "max": 200,
+            "control": {
+                "input": true,
+                "slider": true,
+                "slider-step": 1
+            }
+        }
+    }
 }
