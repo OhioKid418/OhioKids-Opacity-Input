@@ -1,14 +1,19 @@
+
 #include <Geode/Geode.hpp>
 #include <Geode/modify/ColorSelectPopup.hpp>
 #include <Geode/ui/TextInput.hpp>
-#include <cmath>
+
 #include <algorithm>
+#include <cmath>
 
 using namespace geode::prelude;
 
 static std::string formatOpacity(float value, bool percent) {
     if (percent) {
-        return fmt::format("{}", static_cast<int>(std::round(value * 100.f)));
+        return fmt::format(
+            "{}",
+            static_cast<int>(std::round(value * 100.f))
+        );
     }
 
     return fmt::format("{:.2f}", value);
@@ -17,13 +22,19 @@ static std::string formatOpacity(float value, bool percent) {
 class $modify(OpacityColorSelectPopup, ColorSelectPopup) {
     struct Fields {
         TextInput* input = nullptr;
+
         float lastValue = -1.f;
         float labelLeft = 0.f;
+
         bool percent = false;
         bool labelPositionSaved = false;
     };
 
-    bool init(EffectGameObject* obj, CCArray* objs, ColorAction* action) {
+    bool init(
+        EffectGameObject* obj,
+        CCArray* objs,
+        ColorAction* action
+    ) {
         if (!ColorSelectPopup::init(obj, objs, action)) {
             return false;
         }
@@ -33,78 +44,110 @@ class $modify(OpacityColorSelectPopup, ColorSelectPopup) {
     }
 
     void setupOpacityInput() {
-        if (!m_opacitySlider || !m_opacityLabel) return;
+        if (!m_opacitySlider || !m_opacityLabel) {
+            return;
+        }
 
         auto parent = m_opacityLabel->getParent();
-        if (!parent) return;
+        if (!parent) {
+            return;
+        }
 
+        auto fields = m_fields.self();
         auto mod = Mod::get();
-        auto f = m_fields.self();
 
-        f->percent = mod->getSettingValue<bool>("use-percent");
+        fields->percent =
+            mod->getSettingValue<bool>("use-percent");
 
-        // Save the original left edge of the opacity label
+        // Save the original left edge of the label.
         auto labelSize = m_opacityLabel->getContentSize();
         auto labelPos = m_opacityLabel->getPosition();
-        float anchorX = m_opacityLabel->getAnchorPoint().x;
 
-        f->labelLeft = labelPos.x - labelSize.width * anchorX;
-        f->labelPositionSaved = true;
+        fields->labelLeft =
+            labelPos.x -
+            labelSize.width * m_opacityLabel->getAnchorPoint().x;
+
+        fields->labelPositionSaved = true;
 
         auto input = TextInput::create(
             55.f,
-            f->percent ? "0-100" : "0-1",
+            fields->percent ? "0-100" : "0-1",
             "bigFont.fnt"
         );
 
-        if (!input) return;
+        if (!input) {
+            return;
+        }
 
         input->setCommonFilter(
-            f->percent ? CommonFilter::Uint : CommonFilter::Float
+            fields->percent
+                ? CommonFilter::Uint
+                : CommonFilter::Float
         );
 
-        input->setMaxCharCount(f->percent ? 3 : 4);
+        input->setMaxCharCount(
+            fields->percent ? 3 : 4
+        );
+
         input->setScale(0.7f);
+
+        // Explicitly center the input so its position
+        // matches the layout calculation below.
+        input->setAnchorPoint(ccp(0.5f, 0.5f));
+
         input->setID("opacity-input"_spr);
 
         float current = m_opacitySlider->getValue();
 
-        input->setString(formatOpacity(current, f->percent), false);
+        input->setString(
+            formatOpacity(current, fields->percent),
+            false
+        );
 
         input->setCallback([this](std::string const& text) {
-            this->onOpacityTyped(text);
+            onOpacityTyped(text);
         });
 
         parent->addChild(input, 30);
 
-        f->input = input;
-        f->lastValue = current;
+        fields->input = input;
+        fields->lastValue = current;
 
         updateOpacityInputLayout();
 
-        this->schedule(
-            schedule_selector(OpacityColorSelectPopup::syncOpacityInput),
+        schedule(
+            schedule_selector(
+                OpacityColorSelectPopup::syncOpacityInput
+            ),
             0.05f
         );
     }
 
     void updateOpacityInputLayout() {
-        auto f = m_fields.self();
+        auto fields = m_fields.self();
 
-        if (!f->input || !m_opacityLabel || !f->labelPositionSaved) {
+        if (
+            !fields->input ||
+            !m_opacityLabel ||
+            !fields->labelPositionSaved
+        ) {
             return;
         }
 
-        // Keep the original label, but remove its numeric value
+        // Keep only the label text.
         m_opacityLabel->setString("Opacity:");
 
         auto labelSize = m_opacityLabel->getContentSize();
-        float anchorX = m_opacityLabel->getAnchorPoint().x;
-
-        // Preserve the label's original left edge
-        float labelCenterX = f->labelLeft + labelSize.width * anchorX;
-
         auto labelPos = m_opacityLabel->getPosition();
+
+        float anchorX =
+            m_opacityLabel->getAnchorPoint().x;
+
+        // Preserve the original left edge.
+        float labelCenterX =
+            fields->labelLeft +
+            labelSize.width * anchorX;
+
         m_opacityLabel->setPosition(
             ccp(labelCenterX, labelPos.y)
         );
@@ -120,12 +163,14 @@ class $modify(OpacityColorSelectPopup, ColorSelectPopup) {
         );
 
         float inputWidth =
-            f->input->getContentSize().width * f->input->getScaleX();
+            fields->input->getContentSize().width *
+            fields->input->getScaleX();
 
-        float gap = 6.f;
+        constexpr float gap = 6.f;
 
+        // Place the centered input immediately after the label.
         float inputX =
-            f->labelLeft +
+            fields->labelLeft +
             labelSize.width +
             gap +
             inputWidth / 2.f +
@@ -133,14 +178,21 @@ class $modify(OpacityColorSelectPopup, ColorSelectPopup) {
 
         float inputY = labelPos.y + offY;
 
-        f->input->setPosition(ccp(inputX, inputY));
+        fields->input->setPosition(
+            ccp(inputX, inputY)
+        );
     }
 
     void onOpacityTyped(std::string const& text) {
-        if (text.empty() || !m_opacitySlider) return;
+        if (text.empty() || !m_opacitySlider) {
+            return;
+        }
 
         auto result = numFromString<float>(text);
-        if (!result) return;
+
+        if (!result) {
+            return;
+        }
 
         float value = result.unwrap();
 
@@ -150,30 +202,41 @@ class $modify(OpacityColorSelectPopup, ColorSelectPopup) {
 
         value = std::clamp(value, 0.f, 1.f);
 
-        m_fields->lastValue = value;
+        // Store the exact typed value in the popup.
+        m_opacity = value;
 
+        // Apply the exact opacity to the selected color.
+        updateOpacity();
+        updateOpacityLabel();
+
+        // Update the slider visually without activating
+        // its thumb, which can cause unwanted snapping.
         m_opacitySlider->setValue(value);
         m_opacitySlider->updateBar();
 
-        if (auto thumb = m_opacitySlider->getThumb()) {
-            thumb->activate();
-        }
+        // Remember the slider's actual visual value so
+        // the sync loop doesn't overwrite the typed value.
+        m_fields->lastValue =
+            m_opacitySlider->getValue();
 
-        ColorSelectPopup::updateOpacityLabel();
         updateOpacityInputLayout();
     }
 
     void sliderChanged(CCObject* sender) {
         ColorSelectPopup::sliderChanged(sender);
 
-        if (!m_fields->input) return;
+        auto fields = m_fields.self();
+
+        if (!fields->input || !m_opacitySlider) {
+            return;
+        }
 
         float value = m_opacitySlider->getValue();
 
-        m_fields->lastValue = value;
+        fields->lastValue = value;
 
-        m_fields->input->setString(
-            formatOpacity(value, m_fields->percent),
+        fields->input->setString(
+            formatOpacity(value, fields->percent),
             false
         );
 
@@ -181,21 +244,22 @@ class $modify(OpacityColorSelectPopup, ColorSelectPopup) {
     }
 
     void syncOpacityInput(float) {
-        auto f = m_fields.self();
+        auto fields = m_fields.self();
 
-        if (!f->input || !m_opacitySlider) return;
+        if (!fields->input || !m_opacitySlider) {
+            return;
+        }
 
         float value = m_opacitySlider->getValue();
 
-        if (std::abs(value - f->lastValue) > 0.004f) {
-            f->lastValue = value;
+        if (std::abs(value - fields->lastValue) > 0.004f) {
+            fields->lastValue = value;
 
-            f->input->setString(
-                formatOpacity(value, f->percent),
+            fields->input->setString(
+                formatOpacity(value, fields->percent),
                 false
             );
 
-            ColorSelectPopup::updateOpacityLabel();
             updateOpacityInputLayout();
         }
     }
