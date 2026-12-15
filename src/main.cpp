@@ -1,10 +1,11 @@
-
 #include <Geode/Geode.hpp>
 #include <Geode/modify/ColorSelectPopup.hpp>
 #include <Geode/ui/TextInput.hpp>
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
+#include <string>
 
 using namespace geode::prelude;
 
@@ -17,6 +18,26 @@ static std::string formatOpacity(float value, bool percent) {
     }
 
     return fmt::format("{:.2f}", value);
+}
+
+// Read string-based offsets and safely convert them to integers.
+static float getOffset(std::string const& setting) {
+    auto text = Mod::get()->getSettingValue<std::string>(setting);
+
+    if (text.empty()) {
+        return 0.f;
+    }
+
+    char* end = nullptr;
+    long value = std::strtol(text.c_str(), &end, 10);
+
+    if (end == text.c_str() || *end != '\0') {
+        return 0.f;
+    }
+
+    return static_cast<float>(
+        std::clamp(value, -200L, 200L)
+    );
 }
 
 class $modify(OpacityColorSelectPopup, ColorSelectPopup) {
@@ -45,15 +66,15 @@ class $modify(OpacityColorSelectPopup, ColorSelectPopup) {
         }
 
         auto parent = m_opacityLabel->getParent();
+
         if (!parent) {
             return;
         }
 
         auto fields = m_fields.self();
-        auto mod = Mod::get();
 
         fields->percent =
-            mod->getSettingValue<bool>("use-percent");
+            Mod::get()->getSettingValue<bool>("use-percent");
 
         auto input = TextInput::create(
             55.f,
@@ -120,8 +141,6 @@ class $modify(OpacityColorSelectPopup, ColorSelectPopup) {
 
         m_opacityLabel->setString("Opacity:");
 
-        // Get the label's actual right-middle point
-        // in world coordinates.
         auto labelSize = m_opacityLabel->getContentSize();
         auto anchor = m_opacityLabel->getAnchorPoint();
 
@@ -132,18 +151,10 @@ class $modify(OpacityColorSelectPopup, ColorSelectPopup) {
             )
         );
 
-        // Convert that point into the input's parent space.
         CCPoint localRight = parent->convertToNodeSpace(labelRight);
 
-        auto mod = Mod::get();
-
-        float offX = static_cast<float>(
-            mod->getSettingValue<int64_t>("offset-x")
-        );
-
-        float offY = static_cast<float>(
-            mod->getSettingValue<int64_t>("offset-y")
-        );
+        float offX = getOffset("offset-x");
+        float offY = getOffset("offset-y");
 
         float inputWidth =
             fields->input->getContentSize().width *
