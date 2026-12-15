@@ -4,7 +4,7 @@
         "win": "2.2091",
         "android": "2.2091"
     },
-    "version": "v1.2.4",
+    "version": "v1.2.5",
     "id": "ohiokid13.opacify",
     "name": "Opacify",
     "developer": "OhioKid13",
@@ -20,20 +20,6 @@
             "name": "Use Percent",
             "description": "Show and type opacity as <cy>0-100</c> instead of <cy>0.00-1.00</c>.",
             "default": false
-        },
-        "offset-x": {
-            "type": "string",
-            "name": "Input X Offset",
-            "description": "Moves the textbox horizontally. Use values from -200 to 200.",
-            "default": "0",
-            "filter": "0123456789-"
-        },
-        "offset-y": {
-            "type": "string",
-            "name": "Input Y Offset",
-            "description": "Moves the textbox vertically. Use values from -200 to 200.",
-            "default": "0",
-            "filter": "0123456789-"
         }
     }
 }
