@@ -1,8 +1,46 @@
-# Opacify
+# About Opacify
 
-Adds a **text box next on top of the original UI of the opacity selector** in the color picker, so you can type an exact opacity instead of fiddling with the slider.
+**Opacify** is a Geometry Dash Geode mod that adds a numeric text input next to the opacity slider in the color picker.
 
-- Type a value and the slider + color update instantly
-- Drag the slider and the text box follows
-- Optional **percent mode** (0-100) in the mod settings
-- Adjustable X/Y offset if the box overlaps something on your setup
+Instead of relying only on the slider, you can type an exact opacity value and apply it directly.
+
+## Features
+
+- Type exact opacity values manually.
+- Keep the textbox synchronized with the opacity slider.
+- Switch between decimal and percentage input.
+- Supports values from `0.00` to `1.00`, or `0` to `100` with percentage mode enabled.
+- Keeps the original opacity slider available.
+
+## Settings
+
+### Use Percent
+Changes the input format:
+
+- **Disabled:** `0.00–1.00`
+- **Enabled:** `0–100`
+
+## Compatibility
+
+- Geometry Dash `2.2091`
+- Geode `6.1.0`
+- Windows
+- Android 64-bit
+
+## Credits
+
+Created by **OhioKid13**.
+
+Built using the [Geode SDK](https://github.com/geode-sdk/geode).
+
+## Bug Reports
+
+Found a bug or have a suggestion?
+
+Please report it in the [GitHub Issues](https://github.com/OhioKid418/OhioKids-Opacity-Input/issues) tab.
+
+Include your platform, Geometry Dash version, Geode version, and steps to reproduce the issue.
+
+## Repository
+
+[OhioKids-Opacity-Input](https://github.com/OhioKid418/OhioKids-Opacity-Input)
