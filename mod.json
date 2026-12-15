@@ -1,11 +1,10 @@
-
 {
     "geode": "6.1.0",
     "gd": {
         "win": "2.2091",
         "android": "2.2091"
     },
-    "version": "v1.2.3",
+    "version": "v1.2.4",
     "id": "ohiokid13.opacify",
     "name": "Opacify",
     "developer": "OhioKid13",
@@ -23,30 +22,18 @@
             "default": false
         },
         "offset-x": {
-            "type": "int",
+            "type": "string",
             "name": "Input X Offset",
-            "description": "Moves the textbox horizontally.",
-            "default": 0,
-            "min": -200,
-            "max": 200,
-            "control": {
-                "input": true,
-                "slider": true,
-                "slider-step": 1
-            }
+            "description": "Moves the textbox horizontally. Use values from -200 to 200.",
+            "default": "0",
+            "filter": "0123456789-"
         },
         "offset-y": {
-            "type": "int",
+            "type": "string",
             "name": "Input Y Offset",
-            "description": "Moves the textbox vertically.",
-            "default": 0,
-            "min": -200,
-            "max": 200,
-            "control": {
-                "input": true,
-                "slider": true,
-                "slider-step": 1
-            }
+            "description": "Moves the textbox vertically. Use values from -200 to 200.",
+            "default": "0",
+            "filter": "0123456789-"
         }
     }
 }
