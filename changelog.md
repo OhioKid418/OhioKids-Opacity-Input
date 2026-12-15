@@ -1,3 +1,5 @@
+# v1.2.0
+- Added support for: Windows, iOS and Mac OS.
 # v1.1.0
 - Made so it looks seamless, like the fade time box inside the alpha trigger.
 # v1.0.1
