@@ -1,3 +1,5 @@
+# v1.2.1
+- Added support for Mac OS, ill try to get the iOS build as fast as possible
 # v1.2.0
 - Added support for: Windows, iOS and Mac OS.
 # v1.1.0
