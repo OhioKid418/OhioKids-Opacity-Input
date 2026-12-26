@@ -1,243 +1,184 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/ColorSelectPopup.hpp>
+#include <Geode/modify/SetupOpacityPopup.hpp>
 #include <Geode/ui/TextInput.hpp>
-
-#include <algorithm>
-#include <cmath>
 
 using namespace geode::prelude;
 
+// Format opacity as either a percentage or decimal.
 static std::string formatOpacity(float value, bool percent) {
     if (percent) {
-        return fmt::format(
-            "{}",
+        return std::to_string(
             static_cast<int>(std::round(value * 100.f))
         );
     }
 
-    return fmt::format("{:.2f}", value);
+    char buffer[16];
+    snprintf(buffer, sizeof(buffer), "%.2f", value);
+    return buffer;
 }
 
-class $modify(OpacityColorSelectPopup, ColorSelectPopup) {
-    struct Fields {
-        TextInput* input = nullptr;
+// Parse opacity input safely.
+static float parseOpacity(const std::string& text, bool percent) {
+    try {
+        float value = std::stof(text);
 
-        float lastValue = -1.f;
-        float labelLeft = 0.f;
-
-        bool percent = false;
-        bool labelPositionSaved = false;
-    };
-
-    bool init(
-        EffectGameObject* obj,
-        CCArray* objs,
-        ColorAction* action
-    ) {
-        if (!ColorSelectPopup::init(obj, objs, action)) {
-            return false;
-        }
-
-        setupOpacityInput();
-        return true;
-    }
-
-    void setupOpacityInput() {
-        if (!m_opacitySlider || !m_opacityLabel) {
-            return;
-        }
-
-        auto parent = m_opacityLabel->getParent();
-
-        if (!parent) {
-            return;
-        }
-
-        auto fields = m_fields.self();
-        auto mod = Mod::get();
-
-        fields->percent =
-            mod->getSettingValue<bool>("use-percent");
-
-        // Save the original left edge of the label.
-        auto labelSize = m_opacityLabel->getContentSize();
-        auto labelPos = m_opacityLabel->getPosition();
-
-        fields->labelLeft =
-            labelPos.x -
-            labelSize.width * m_opacityLabel->getAnchorPoint().x;
-
-        fields->labelPositionSaved = true;
-
-        auto input = TextInput::create(
-            55.f,
-            fields->percent ? "0-100" : "0-1",
-            "bigFont.fnt"
-        );
-
-        if (!input) {
-            return;
-        }
-
-        input->setCommonFilter(
-            fields->percent
-                ? CommonFilter::Uint
-                : CommonFilter::Float
-        );
-
-        input->setMaxCharCount(
-            fields->percent ? 3 : 4
-        );
-
-        input->setScale(0.7f);
-        input->setAnchorPoint(ccp(0.5f, 0.5f));
-        input->setID("opacity-input"_spr);
-
-        float current = m_opacitySlider->getValue();
-
-        input->setString(
-            formatOpacity(current, fields->percent),
-            false
-        );
-
-        input->setCallback([this](std::string const& text) {
-            onOpacityTyped(text);
-        });
-
-        parent->addChild(input, 30);
-
-        fields->input = input;
-        fields->lastValue = current;
-
-        updateOpacityInputLayout();
-
-        schedule(
-            schedule_selector(
-                OpacityColorSelectPopup::syncOpacityInput
-            ),
-            0.05f
-        );
-    }
-
-    void updateOpacityInputLayout() {
-        auto fields = m_fields.self();
-
-        if (
-            !fields->input ||
-            !m_opacityLabel ||
-            !fields->labelPositionSaved
-        ) {
-            return;
-        }
-
-        m_opacityLabel->setString("Opacity:");
-
-        auto labelSize = m_opacityLabel->getContentSize();
-        auto labelPos = m_opacityLabel->getPosition();
-
-        float anchorX =
-            m_opacityLabel->getAnchorPoint().x;
-
-        // Preserve the original left edge.
-        float labelCenterX =
-            fields->labelLeft +
-            labelSize.width * anchorX;
-
-        m_opacityLabel->setPosition(
-            ccp(labelCenterX, labelPos.y)
-        );
-
-        float inputWidth =
-            fields->input->getContentSize().width *
-            fields->input->getScaleX();
-
-        constexpr float gap = 6.f;
-
-        float inputX =
-            fields->labelLeft +
-            labelSize.width +
-            gap +
-            inputWidth / 2.f;
-
-        float inputY = labelPos.y;
-
-        fields->input->setPosition(
-            ccp(inputX, inputY)
-        );
-    }
-
-    void onOpacityTyped(std::string const& text) {
-        if (text.empty() || !m_opacitySlider) {
-            return;
-        }
-
-        auto result = numFromString<float>(text);
-
-        if (!result) {
-            return;
-        }
-
-        float value = result.unwrap();
-
-        if (m_fields->percent) {
+        if (percent) {
             value /= 100.f;
         }
 
-        value = std::clamp(value, 0.f, 1.f);
+        return std::clamp(value, 0.f, 1.f);
+    } catch (...) {
+        return 1.f;
+    }
+}
 
-        m_opacity = value;
+// ============================================================
+// REGULAR COLOR PICKER
+// ============================================================
 
-        updateOpacity();
-        updateOpacityLabel();
+class $modify(OpacityColorSelectPopup, ColorSelectPopup) {
+    struct Fields {
+        TextInput* opacityInput = nullptr;
+        bool updatingInput = false;
+    };
 
-        m_opacitySlider->setValue(value);
-        m_opacitySlider->updateBar();
+    bool init(EffectGameObject* object, CCArray* array, ColorAction* action) {
+        if (!ColorSelectPopup::init(object, array, action)) {
+            return false;
+        }
 
-        m_fields->lastValue =
-            m_opacitySlider->getValue();
+        this->createOpacityInput();
+        return true;
+    }
 
-        updateOpacityInputLayout();
+    void createOpacityInput() {
+        bool percent = Mod::get()->getSettingValue<bool>("use-percent");
+
+        auto input = TextInput::create(55.f, "Opacity");
+        input->setID("opacify-opacity-input");
+        input->setString(
+            formatOpacity(m_opacity, percent)
+        );
+        input->setCallback([this, percent](const std::string& value) {
+            if (m_fields->updatingInput) return;
+
+            float opacity = parseOpacity(value, percent);
+
+            m_opacity = opacity;
+            updateOpacity();
+            updateOpacityLabel();
+
+            if (m_opacitySlider) {
+                m_opacitySlider->setValue(opacity);
+                m_opacitySlider->updateBar();
+            }
+        });
+
+        m_fields->opacityInput = input;
+
+        if (m_opacityLabel) {
+            auto pos = m_opacityLabel->getPosition();
+            input->setPosition({
+                pos.x + m_opacityLabel->getContentWidth() / 2.f + 35.f,
+                pos.y
+            });
+
+            m_mainLayer->addChild(input);
+        }
     }
 
     void sliderChanged(CCObject* sender) {
         ColorSelectPopup::sliderChanged(sender);
-
-        auto fields = m_fields.self();
-
-        if (!fields->input || !m_opacitySlider) {
-            return;
-        }
-
-        float value = m_opacitySlider->getValue();
-
-        fields->lastValue = value;
-
-        fields->input->setString(
-            formatOpacity(value, fields->percent),
-            false
-        );
-
-        updateOpacityInputLayout();
+        this->syncOpacityInput();
     }
 
-    void syncOpacityInput(float) {
-        auto fields = m_fields.self();
+    void syncOpacityInput() {
+        if (!m_fields->opacityInput) return;
 
-        if (!fields->input || !m_opacitySlider) {
-            return;
+        bool percent = Mod::get()->getSettingValue<bool>("use-percent");
+
+        m_fields->updatingInput = true;
+        m_fields->opacityInput->setString(
+            formatOpacity(m_opacity, percent)
+        );
+        m_fields->updatingInput = false;
+    }
+};
+
+// ============================================================
+// ALPHA TRIGGER
+// ============================================================
+
+class $modify(OpacifyAlphaPopup, SetupOpacityPopup) {
+    struct Fields {
+        TextInput* opacityInput = nullptr;
+        bool updatingInput = false;
+    };
+
+    bool init(EffectGameObject* object, CCArray* array) {
+        if (!SetupOpacityPopup::init(object, array)) {
+            return false;
         }
 
-        float value = m_opacitySlider->getValue();
+        this->createOpacityInput();
+        return true;
+    }
 
-        if (std::abs(value - fields->lastValue) > 0.004f) {
-            fields->lastValue = value;
+    void createOpacityInput() {
+        bool percent = Mod::get()->getSettingValue<bool>("use-percent");
 
-            fields->input->setString(
-                formatOpacity(value, fields->percent),
-                false
-            );
+        auto input = TextInput::create(55.f, "Opacity");
+        input->setID("opacify-alpha-opacity-input");
 
-            updateOpacityInputLayout();
+        input->setString(
+            formatOpacity(m_opacity, percent)
+        );
+
+        input->setCallback([this, percent](const std::string& value) {
+            if (m_fields->updatingInput) return;
+
+            float opacity = parseOpacity(value, percent);
+
+            if (m_opacitySlider) {
+                m_opacitySlider->setValue(opacity);
+                m_opacitySlider->updateBar();
+
+                // Update the popup using its normal slider callback.
+                this->sliderChanged(m_opacitySlider);
+            }
+
+            this->syncOpacityInput();
+        });
+
+        m_fields->opacityInput = input;
+
+        if (m_opacityLabel) {
+            auto pos = m_opacityLabel->getPosition();
+
+            input->setPosition({
+                pos.x + m_opacityLabel->getContentWidth() / 2.f + 35.f,
+                pos.y
+            });
+
+            m_mainLayer->addChild(input);
         }
+    }
+
+    void sliderChanged(CCObject* sender) {
+        SetupOpacityPopup::sliderChanged(sender);
+        this->syncOpacityInput();
+    }
+
+    void syncOpacityInput() {
+        if (!m_fields->opacityInput) return;
+
+        bool percent = Mod::get()->getSettingValue<bool>("use-percent");
+
+        m_fields->updatingInput = true;
+        m_fields->opacityInput->setString(
+            formatOpacity(m_opacity, percent)
+        );
+        m_fields->updatingInput = false;
     }
 };
