@@ -3,9 +3,17 @@
 #include <Geode/modify/SetupOpacityPopup.hpp>
 #include <Geode/ui/TextInput.hpp>
 
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+
 using namespace geode::prelude;
 
-// Format opacity as either a percentage or decimal.
+// ============================================================
+// SHARED HELPERS
+// ============================================================
+
 static std::string formatOpacity(float value, bool percent) {
     if (percent) {
         return std::to_string(
@@ -14,23 +22,35 @@ static std::string formatOpacity(float value, bool percent) {
     }
 
     char buffer[16];
-    snprintf(buffer, sizeof(buffer), "%.2f", value);
+    std::snprintf(buffer, sizeof(buffer), "%.2f", value);
     return buffer;
 }
 
-// Parse opacity input safely.
-static float parseOpacity(const std::string& text, bool percent) {
-    try {
-        float value = std::stof(text);
+static float parseOpacity(
+    std::string const& text,
+    bool percent,
+    float fallback
+) {
+    char* end = nullptr;
+    float value = std::strtof(text.c_str(), &end);
 
-        if (percent) {
-            value /= 100.f;
-        }
-
-        return std::clamp(value, 0.f, 1.f);
-    } catch (...) {
-        return 1.f;
+    if (
+        end == text.c_str() ||
+        *end != '\0' ||
+        !std::isfinite(value)
+    ) {
+        return fallback;
     }
+
+    if (percent) {
+        value /= 100.f;
+    }
+
+    return std::clamp(value, 0.f, 1.f);
+}
+
+static bool usePercent() {
+    return Mod::get()->getSettingValue<bool>("use-percent");
 }
 
 // ============================================================
@@ -43,7 +63,11 @@ class $modify(OpacityColorSelectPopup, ColorSelectPopup) {
         bool updatingInput = false;
     };
 
-    bool init(EffectGameObject* object, CCArray* array, ColorAction* action) {
+    bool init(
+        EffectGameObject* object,
+        CCArray* array,
+        ColorAction* action
+    ) {
         if (!ColorSelectPopup::init(object, array, action)) {
             return false;
         }
@@ -53,32 +77,46 @@ class $modify(OpacityColorSelectPopup, ColorSelectPopup) {
     }
 
     void createOpacityInput() {
-        bool percent = Mod::get()->getSettingValue<bool>("use-percent");
-
         auto input = TextInput::create(55.f, "Opacity");
+        if (!input) return;
+
         input->setID("opacify-opacity-input");
-        input->setString(
-            formatOpacity(m_opacity, percent)
-        );
-        input->setCallback([this, percent](const std::string& value) {
-            if (m_fields->updatingInput) return;
+        input->setCommonFilter(CommonFilter::UFloat);
+        input->setNumericMode(true);
+        input->setMaxCharCount(6);
 
-            float opacity = parseOpacity(value, percent);
+        input->setString(formatOpacity(m_opacity, usePercent()));
 
-            m_opacity = opacity;
-            updateOpacity();
-            updateOpacityLabel();
+        input->setEnterCallback(
+            [this](std::string const& value) {
+                if (m_fields->updatingInput) return;
+                if (!m_opacitySlider) return;
+                if (!m_opacitySlider->m_touchLogic) return;
+                if (!m_opacitySlider->m_touchLogic->m_thumb) return;
 
-            if (m_opacitySlider) {
+                float opacity = parseOpacity(
+                    value,
+                    usePercent(),
+                    m_opacity
+                );
+
                 m_opacitySlider->setValue(opacity);
                 m_opacitySlider->updateBar();
+
+                // Pass the actual slider thumb, not the slider.
+                this->sliderChanged(
+                    m_opacitySlider->m_touchLogic->m_thumb
+                );
+
+                this->syncOpacityInput();
             }
-        });
+        );
 
         m_fields->opacityInput = input;
 
-        if (m_opacityLabel) {
+        if (m_opacityLabel && m_mainLayer) {
             auto pos = m_opacityLabel->getPosition();
+
             input->setPosition({
                 pos.x + m_opacityLabel->getContentWidth() / 2.f + 35.f,
                 pos.y
@@ -96,12 +134,12 @@ class $modify(OpacityColorSelectPopup, ColorSelectPopup) {
     void syncOpacityInput() {
         if (!m_fields->opacityInput) return;
 
-        bool percent = Mod::get()->getSettingValue<bool>("use-percent");
-
         m_fields->updatingInput = true;
+
         m_fields->opacityInput->setString(
-            formatOpacity(m_opacity, percent)
+            formatOpacity(m_opacity, usePercent())
         );
+
         m_fields->updatingInput = false;
     }
 };
@@ -126,34 +164,45 @@ class $modify(OpacifyAlphaPopup, SetupOpacityPopup) {
     }
 
     void createOpacityInput() {
-        bool percent = Mod::get()->getSettingValue<bool>("use-percent");
-
         auto input = TextInput::create(55.f, "Opacity");
+        if (!input) return;
+
         input->setID("opacify-alpha-opacity-input");
+        input->setCommonFilter(CommonFilter::UFloat);
+        input->setNumericMode(true);
+        input->setMaxCharCount(6);
 
-        input->setString(
-            formatOpacity(m_opacity, percent)
-        );
+        input->setString(formatOpacity(m_opacity, usePercent()));
 
-        input->setCallback([this, percent](const std::string& value) {
-            if (m_fields->updatingInput) return;
+        input->setEnterCallback(
+            [this](std::string const& value) {
+                if (m_fields->updatingInput) return;
+                if (!m_opacitySlider) return;
+                if (!m_opacitySlider->m_touchLogic) return;
+                if (!m_opacitySlider->m_touchLogic->m_thumb) return;
 
-            float opacity = parseOpacity(value, percent);
+                float opacity = parseOpacity(
+                    value,
+                    usePercent(),
+                    m_opacity
+                );
 
-            if (m_opacitySlider) {
                 m_opacitySlider->setValue(opacity);
                 m_opacitySlider->updateBar();
 
-                // Update the popup using its normal slider callback.
-                this->sliderChanged(m_opacitySlider);
-            }
+                // IMPORTANT:
+                // SetupOpacityPopup expects the thumb as sender.
+                this->sliderChanged(
+                    m_opacitySlider->m_touchLogic->m_thumb
+                );
 
-            this->syncOpacityInput();
-        });
+                this->syncOpacityInput();
+            }
+        );
 
         m_fields->opacityInput = input;
 
-        if (m_opacityLabel) {
+        if (m_opacityLabel && m_mainLayer) {
             auto pos = m_opacityLabel->getPosition();
 
             input->setPosition({
@@ -173,12 +222,12 @@ class $modify(OpacifyAlphaPopup, SetupOpacityPopup) {
     void syncOpacityInput() {
         if (!m_fields->opacityInput) return;
 
-        bool percent = Mod::get()->getSettingValue<bool>("use-percent");
-
         m_fields->updatingInput = true;
+
         m_fields->opacityInput->setString(
-            formatOpacity(m_opacity, percent)
+            formatOpacity(m_opacity, usePercent())
         );
+
         m_fields->updatingInput = false;
     }
 };
