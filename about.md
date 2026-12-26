@@ -1,6 +1,6 @@
 # About Opacify
 
-**Opacify** is a Geometry Dash Geode mod that adds a numeric text input next to the opacity slider in the color picker.
+**Opacify** is a Geometry Dash Geode mod that adds a numeric text input next to the opacity slider in the color picker and opacity in alpha trigger
 
 Instead of relying only on the slider, you can type an exact opacity value and apply it directly.
 
