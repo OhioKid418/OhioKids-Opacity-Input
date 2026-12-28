@@ -1,59 +1,37 @@
-# 🎨 Opacify
+# Opacify
 
-A **Geometry Dash mod** for [Geode](https://geode-sdk.org/) that lets you enter exact opacity values instead of fighting with the slider.
+A Geode mod for Geometry Dash that adds a text box to the opacity slider, so you can type an exact value instead of dragging.
 
-Want `0.50` opacity? Just type it. No more trying to land on the perfect pixel.
+It works in the color picker and the Alpha trigger. The box and slider stay in sync, so you can use either.
 
-## ✨ Features
+![Alpha trigger with the opacity box](screenshots/alpha-trigger.png)
 
-- 🎯 **Precise opacity input** — Enter exact decimal values like `0.50`.
-- 💯 **Percentage mode** — Use values from `0` to `100` instead.
-- 🔄 **Live synchronization** — The input and opacity slider automatically stay in sync.
-- 📐 **Custom positioning** — Adjust the input's X and Y offsets.
-- 🎮 **Native Geometry Dash UI** — Designed to fit into supported color-selection popups.
-- 📦 **Multi-platform builds** — Build targets for Windows, macOS, Android, and iOS.
+## Settings
 
-## ⚙️ Settings
+- **Use Percent**: type `0` to `100` instead of `0.00` to `1.00`
 
-Customize Opacify through the Geode mod settings menu.
+## Install
 
-| Setting | Description |
-|---|---|
-| 💯 **Use Percent** | Switch between decimal opacity (`0.00–1.00`) and percentage (`0–100`) input. |
-| ↔️ **Input X Offset** | Move the input horizontally. |
-| ↕️ **Input Y Offset** | Move the input vertically. |
+1. Download `ohiokid13.opacify.geode` from the [latest release](../../releases/latest)
+2. Put it in the `mods` folder inside your Geode folder
+3. Open Geometry Dash and enable Opacify in the Geode menu
 
-### 📝 Input Examples
+Import the `.geode` file itself, not the extracted Actions artifact folder.
 
-| Mode | Example | Meaning |
-|---|---:|---|
-| Decimal | `0.50` | 50% opacity |
-| Decimal | `0.25` | 25% opacity |
-| Percent | `50` | 50% opacity |
-| Percent | `100` | Fully opaque |
+## Compatibility
 
-## 📥 Installation
+- Geometry Dash 2.2091
+- Geode 6.2.0
+- Windows and Android 64-bit
 
-1. Open the repository's **Releases** tab.
-2. Select the latest release.
-3. Download the `.geode` package.
-4. Move the file into your Geode mods folder.
-5. Launch Geometry Dash and enable Opacify in the Geode mod menu.
+macOS, iOS, and Android 32-bit aren't supported. I made this for myself and only build for what I use.
 
-> ⚠️ Make sure you're importing the actual `.geode` file, not the extracted Actions artifact folder.
+## Building
 
-## 🛠️ Building
+You need the Geode SDK and CLI. Set `GEODE_SDK`, then run:
 
-Want to build Opacify yourself?
+    geode build
 
-### Requirements
+## Credits
 
-- [Geode SDK](https://docs.geode-sdk.org/)
-- [Geode CLI](https://docs.geode-sdk.org/getting-started/)
-- CMake
-- A compatible C++ compiler
-
-### Build Command
-
-```bash
-geode build
+Made by OhioKid13.
