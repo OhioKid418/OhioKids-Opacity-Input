@@ -38,7 +38,7 @@ protected:
 
 		auto offX = static_cast<float>(mod->getSettingValue<int64_t>("offset-x"));
 		auto offY = static_cast<float>(mod->getSettingValue<int64_t>("offset-y"));
-		m_input->setPosition(slider->getPosition() + ccp(110.f + offX, offY));
+		m_input->setPosition(slider->getPosition() + ccp(88.f + offX, 24.f + offY));
 
 		m_lastValue = slider->getValue();
 		m_input->setString(formatOpacity(m_lastValue, m_percent), false);
