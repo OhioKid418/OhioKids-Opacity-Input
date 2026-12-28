@@ -1,14 +1,14 @@
 {
-    "geode": "6.1.0",
+    "geode": "6.2.0",
     "gd": {
         "win": "2.2091",
         "android": "2.2091"
     },
-    "version": "v1.2.5",
+    "version": "v1.2.6",
     "id": "ohiokid13.opacify",
     "name": "Opacify",
     "developer": "OhioKid13",
-    "description": "Adds a text box next to the opacity slider in the color picker so you can type exact opacity values.",
+    "description": "Adds a text box next to the opacity slider so you can type exact opacity values.",
     "tags": [
         "editor",
         "interface",
