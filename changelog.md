@@ -1,3 +1,5 @@
+# v1.2.6
+- Added support of the mod onto the alpha trigger (untested)
 # v1.2.5
 - Reverted the opacity textbox positioning to the v1.2.2 layout.
 - Removed the X and Y offset settings.
